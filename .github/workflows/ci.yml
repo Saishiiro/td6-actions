@@ -1,0 +1,9 @@
+name: CI
+on: [push]
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lister les fichiers
+        run: ls -la
