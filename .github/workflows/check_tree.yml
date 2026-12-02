@@ -1,0 +1,40 @@
+name: Check tree
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  arborescence:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Vérifier les dossiers
+        run: |
+          for d in site site/img site/css site/js src; do
+            if [ ! -d "$d" ]; then
+              echo "Dossier manquant : $d"
+              exit 1
+            fi
+          done
+          echo "Arborescence OK"
+
+      - name: Vérifier les types de fichiers
+        run: |
+          erreur=0
+
+          mauvais=$(find site -maxdepth 1 -type f ! -name '*.html' ! -name '*.php')
+          if [ -n "$mauvais" ]; then echo "Interdit dans site : $mauvais"; erreur=1; fi
+
+          mauvais=$(find site/img -type f ! -name '*.png' ! -name '*.jpg')
+          if [ -n "$mauvais" ]; then echo "Interdit dans img : $mauvais"; erreur=1; fi
+
+          mauvais=$(find site/css -type f ! -name '*.css')
+          if [ -n "$mauvais" ]; then echo "Interdit dans css : $mauvais"; erreur=1; fi
+
+          mauvais=$(find site/js -type f ! -name '*.js')
+          if [ -n "$mauvais" ]; then echo "Interdit dans js : $mauvais"; erreur=1; fi
+
+          if [ $erreur -eq 0 ]; then echo "Types de fichiers OK"; fi
+          exit $erreur
