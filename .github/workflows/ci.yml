@@ -5,8 +5,17 @@ jobs:
   verif:
     runs-on: ubuntu-latest
     steps:
-      - name: Récupérer le code
+      - name: Récupérer code
         uses: actions/checkout@v4
 
-      - name: Lister les fichiers
+      - name: Lister fichiers
         run: ls -la
+
+      - name: Installer PHP /  phpcs
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: phpcs
+
+      - name: Lint code (norme PEAR)
+        run: phpcs --standard=PEAR src
